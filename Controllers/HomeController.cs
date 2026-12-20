@@ -34,7 +34,8 @@ namespace NymoraOtel.Controllers
                 {
                     FullName = fullName.Trim(),
                     Rating = rating,
-                    Comment = comment.Trim()
+                    Comment = comment.Trim(),
+                    CreateAt = DateTime.Now
                 });
                 db.SaveChanges();
             }
