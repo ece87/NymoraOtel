@@ -1,0 +1,152 @@
+﻿@{
+    ViewBag.Title = "Giriş Yap - Nymora Luxury Hotel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string activeTab = TempData["ActiveTab"]?.ToString() ?? "customer";
+}
+
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4 bg-[#f8f6f2]">
+    <div class="w-full max-w-md bg-white rounded-xl border border-[#e6e1d6] shadow-xl overflow-hidden">
+        <!-- Üst Başlık -->
+        <div class="bg-[#1a2e2a] text-white px-6 py-5 border-b-2 border-[#c5a059] text-center relative">
+            <a href="@Url.Action("Index", "Home")" class="absolute left-4 top-5 text-xs text-[#c5a059] hover:underline font-semibold">
+                ← Ana Sayfa
+            </a>
+            <span class="font-serif text-2xl font-bold tracking-wider block">NYMORA</span>
+            <p class="text-xs text-gray-300 mt-1">Hesabınıza veya yönetim paneline giriş yapın</p>
+        </div>
+
+        <!-- Sekmeler -->
+        <div class="flex border-b border-gray-200 bg-[#f3f0e9]">
+            <button type="button" id="tab-customer" onclick="showCustomerTab()"
+                    class="flex-1 py-3.5 text-xs sm:text-sm transition @(activeTab == "customer" ? "border-b-2 border-[#c5a059] text-[#1a2e2a] font-bold bg-white" : "text-gray-600")">
+                Giriş Yap
+            </button>
+            <button type="button" id="tab-register" onclick="showRegisterTab()"
+                    class="flex-1 py-3.5 text-xs sm:text-sm transition @(activeTab == "register" ? "border-b-2 border-[#c5a059] text-[#1a2e2a] font-bold bg-white" : "text-gray-600")">
+                Kayıt Ol
+            </button>
+            <button type="button" id="tab-admin" onclick="showAdminTab()"
+                    class="flex-1 py-3.5 text-xs sm:text-sm transition @(activeTab == "admin" ? "border-b-2 border-[#c5a059] text-[#1a2e2a] font-bold bg-white" : "text-gray-600")">
+                Yönetici
+            </button>
+        </div>
+
+        @if (TempData["LoginError"] != null)
+        {
+            <div class="mx-6 mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-md">
+                @TempData["LoginError"]
+            </div>
+        }
+
+        <!-- Müşteri Giriş Formu -->
+        <div id="form-customer" class="p-6 sm:p-8 space-y-4 @(activeTab == "customer" ? "" : "hidden")">
+            @using (Html.BeginForm("CustomerLogin", "Account", FormMethod.Post, new { @class = "space-y-4" }))
+            {
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">E-posta</label>
+                    <input type="email" name="email" required placeholder="misafir@nymora.com"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Şifre</label>
+                    <input type="password" name="password" required placeholder="••••••"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <button type="submit" class="w-full py-3 bg-[#1a2e2a] hover:bg-[#12211e] text-white font-bold rounded-md text-sm transition shadow-sm">
+                    Müşteri Girişi Yap
+                </button>
+            }
+            <p class="text-xs text-center text-gray-500 pt-1">
+                Hesabınız yok mu? <button type="button" onclick="showRegisterTab()" class="text-[#c5a059] font-bold hover:underline">Hemen Kayıt Olun</button>
+            </p>
+        </div>
+
+        <!-- Yeni Müşteri Kayıt Formu -->
+        <div id="form-register" class="p-6 sm:p-8 space-y-4 @(activeTab == "register" ? "" : "hidden")">
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "space-y-4" }))
+            {
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Ad Soyad</label>
+                    <input type="text" name="fullName" required placeholder="Örn: Zeynep Arslan"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">E-posta</label>
+                    <input type="email" name="email" required placeholder="ornek@mail.com"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Telefon</label>
+                    <input type="tel" name="phone" placeholder="05XX XXX XX XX"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Şifre</label>
+                    <input type="password" name="password" required placeholder="En az 4 karakter"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <button type="submit" class="w-full py-3 bg-[#c5a059] hover:bg-[#b08b43] text-[#1a2e2a] font-bold rounded-md text-sm transition shadow-sm">
+                    Kayıt Ol ve Giriş Yap
+                </button>
+            }
+        </div>
+
+        <!-- Yönetici (Admin) Giriş Formu -->
+        <div id="form-admin" class="p-6 sm:p-8 space-y-4 @(activeTab == "admin" ? "" : "hidden")">
+            @using (Html.BeginForm("AdminLogin", "Account", FormMethod.Post, new { @class = "space-y-4" }))
+            {
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Kullanıcı Adı</label>
+                    <input type="text" name="username" required placeholder="admin"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Şifre</label>
+                    <input type="password" name="password" required placeholder="••••"
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <button type="submit" class="w-full py-3 bg-[#1a2e2a] hover:bg-[#12211e] text-white font-bold rounded-md text-sm transition shadow-sm">
+                    Yönetim Paneline Giriş
+                </button>
+            }
+            <p class="text-[11px] text-center text-gray-500 bg-[#f3f0e9] border border-[#e6e1d6] rounded-md py-2 px-3">
+                Test Yetkili Bilgileri: <strong>admin</strong> / <strong>1234</strong>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+        function hideAllTabs() {
+            ['customer', 'register', 'admin'].forEach(function (t) {
+                const form = document.getElementById('form-' + t);
+                const btn = document.getElementById('tab-' + t);
+                if (form) form.classList.add('hidden');
+                if (btn) btn.className = 'flex-1 py-3.5 text-xs sm:text-sm text-gray-600 transition';
+            });
+        }
+
+        function showCustomerTab() {
+            hideAllTabs();
+            var form = document.getElementById('form-customer');
+            var btn = document.getElementById('tab-customer');
+            if (form) form.classList.remove('hidden');
+            if (btn) btn.className = 'flex-1 py-3.5 text-xs sm:text-sm border-b-2 border-[#c5a059] text-[#1a2e2a] font-bold bg-white transition';
+        }
+
+        function showRegisterTab() {
+            hideAllTabs();
+            var form = document.getElementById('form-register');
+            var btn = document.getElementById('tab-register');
+            if (form) form.classList.remove('hidden');
+            if (btn) btn.className = 'flex-1 py-3.5 text-xs sm:text-sm border-b-2 border-[#c5a059] text-[#1a2e2a] font-bold bg-white transition';
+        }
+
+        function showAdminTab() {
+            hideAllTabs();
+            var form = document.getElementById('form-admin');
+            var btn = document.getElementById('tab-admin');
+            if (form) form.classList.remove('hidden');
+            if (btn) btn.className = 'flex-1 py-3.5 text-xs sm:text-sm border-b-2 border-[#c5a059] text-[#1a2e2a] font-bold bg-white transition';
+        }
+</script>

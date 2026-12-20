@@ -1,0 +1,59 @@
+﻿@model NymoraOtel.Models.RoomType
+@{
+    ViewBag.Title = "Oda Tipini Düzenle - Nymora Admin";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="max-w-2xl mx-auto px-4 py-10">
+    <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-md overflow-hidden">
+        <div class="bg-[#1a2e2a] text-white px-6 py-4 border-b-2 border-[#c5a059] flex items-center justify-between">
+            <h1 class="font-serif text-xl font-bold">Oda Tipini Düzenle</h1>
+            <a href="@Url.Action("Index", "Admin")" class="text-xs text-[#c5a059] hover:underline font-semibold">← Panele Dön</a>
+        </div>
+        @using (Html.BeginForm("EditRoom", "Admin", FormMethod.Post, new { enctype = "multipart/form-data", @class = "p-6 space-y-4" }))
+        {
+            @Html.HiddenFor(m => m.RoomTypeId)
+            @Html.HiddenFor(m => m.ImageUrl)
+
+            <div>
+                <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Oda Tipi Adı</label>
+                <input type="text" name="Name" value="@Model.Name" required
+                       class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Kapasite (Kişi)</label>
+                    <input type="number" name="Capacity" value="@Model.Capacity" min="1" max="10" required
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Gecelik Fiyat (₺)</label>
+                    <input type="number" name="Price" value="@Model.Price" min="100" step="50" required
+                           class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Yeni Fotoğraf Seç (Opsiyonel)</label>
+                <input type="file" name="imageFile" accept="image/*"
+                       class="w-full px-3.5 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <p class="text-[11px] text-gray-500 mt-1">Mevcut görsel: @Model.ImageUrl (Değiştirmek istemiyorsanız boş bırakabilirsiniz)</p>
+                }
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Açıklama</label>
+                <textarea name="Description" rows="3"
+                          class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]">@Model.Description</textarea>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-3 border-t border-[#e6e1d6]">
+                <a href="@Url.Action("Index", "Admin")" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-sm font-semibold">Vazgeç</a>
+                <button type="submit" class="px-6 py-2 bg-[#1a2e2a] hover:bg-[#12211e] text-white font-bold rounded-md text-sm shadow-sm">Güncelle</button>
+            </div>
+        }
+    </div>
+</div>

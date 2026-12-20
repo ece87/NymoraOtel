@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="a514a8909a604701966840b4c3868804" Name="Diagram1" >
+        <EntityTypeShape EntityType="NymoraModel.RoomType" Width="1.5" PointX="1.25" PointY="1.125" />
+        <EntityTypeShape EntityType="NymoraModel.Room" Width="1.5" PointX="0.5" PointY="3.875" />
+        <EntityTypeShape EntityType="NymoraModel.Customer" Width="1.5" PointX="1.25" PointY="7.875" />
+        <EntityTypeShape EntityType="NymoraModel.Reservation" Width="1.5" PointX="3.375" PointY="8.125" />
+        <EntityTypeShape EntityType="NymoraModel.Review" Width="1.5" PointX="3.625" PointY="2.625" />
+        <AssociationConnector Association="NymoraModel.RoomTypeRoom" />
+        <AssociationConnector Association="NymoraModel.ReservationRoom" />
+        <AssociationConnector Association="NymoraModel.CustomerRoom" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

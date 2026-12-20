@@ -1,0 +1,197 @@
+﻿@using NymoraOtel.Models
+@{
+    ViewBag.Title = "Yönetim Paneli - Nymora Luxury Hotel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var roomTypes = ViewBag.RoomTypes as List<RoomType> ?? new List<RoomType>();
+    var reservations = ViewBag.Reservations as List<Reservation> ?? new List<Reservation>();
+
+    int totalRooms = ViewBag.TotalRooms != null ? (int)ViewBag.TotalRooms : 0;
+    int availRooms = ViewBag.AvailableRooms != null ? (int)ViewBag.AvailableRooms : 0;
+    int occRooms = ViewBag.OccupiedRooms != null ? (int)ViewBag.OccupiedRooms : 0;
+    int pendingCount = ViewBag.PendingResCount != null ? (int)ViewBag.PendingResCount : 0;
+    int activeCount = ViewBag.ActiveResCount != null ? (int)ViewBag.ActiveResCount : 0;
+    decimal totalRevenue = ViewBag.TotalRevenue != null ? (decimal)ViewBag.TotalRevenue : 0;
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Üst Başlık ve Çıkış -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#1a2e2a] text-white p-6 rounded-xl border-b-2 border-[#c5a059] shadow-md">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-[#c5a059]">Yönetim Paneli</span>
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold mt-1">Nymora Kontrol Merkezi</h1>
+        </div>
+        <div class="flex gap-3">
+            <a href="@Url.Action("CreateRoom", "Admin")" class="px-4 py-2 bg-[#c5a059] hover:bg-[#b08b43] text-[#1a2e2a] font-bold rounded-md text-sm transition shadow-sm">
+                + Yeni Oda Tipi Ekle
+            </a>
+            <a href="@Url.Action("Logout", "Account")" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-md text-sm transition shadow-sm">
+                Çıkış Yap
+            </a>
+        </div>
+    </div>
+
+    <!-- Dashboard İstatistik Kartları -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white rounded-xl border border-[#e6e1d6] p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-gray-500">Toplam Oda</span>
+            <div class="text-2xl font-extrabold text-[#1a2e2a] mt-1">@totalRooms</div>
+        </div>
+        <div class="bg-white rounded-xl border border-[#e6e1d6] p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-emerald-700">Müsait (Boş)</span>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">@availRooms</div>
+        </div>
+        <div class="bg-white rounded-xl border border-[#e6e1d6] p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-red-700">Dolu Oda</span>
+            <div class="text-2xl font-extrabold text-red-700 mt-1">@occRooms</div>
+        </div>
+        <div class="bg-white rounded-xl border border-[#e6e1d6] p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-amber-600">Bekleyen Rez.</span>
+            <div class="text-2xl font-extrabold text-amber-600 mt-1">@pendingCount</div>
+        </div>
+        <div class="bg-white rounded-xl border border-[#e6e1d6] p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-sky-700">Aktif Rez.</span>
+            <div class="text-2xl font-extrabold text-sky-700 mt-1">@activeCount</div>
+        </div>
+        <div class="bg-white rounded-xl border border-[#e6e1d6] p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-[#c5a059]">Toplam Ciro</span>
+            <div class="text-xl font-extrabold text-[#1a2e2a] mt-1">@totalRevenue.ToString("N0") ₺</div>
+        </div>
+    </div>
+
+    <!-- Odalar Tablosu -->
+    <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+        <div class="px-6 py-4 bg-[#f3f0e9] border-b border-[#e6e1d6] flex items-center justify-between">
+            <h2 class="font-serif text-xl font-bold text-[#1a2e2a]">Oda Tipleri ve Envanter</h2>
+            <span class="text-xs font-semibold text-gray-600">Toplam @roomTypes.Count Oda Tipi</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-[#faf9f6] border-b border-[#e6e1d6] text-[#1a2e2a]">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">Oda Tipi</th>
+                        <th class="px-5 py-3 font-semibold">Kapasite</th>
+                        <th class="px-5 py-3 font-semibold">Gecelik Fiyat</th>
+                        <th class="px-5 py-3 font-semibold">Oda Numaraları</th>
+                        <th class="px-5 py-3 font-semibold text-center">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#e6e1d6]">
+                    @if (!roomTypes.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="px-5 py-8 text-center text-gray-500">Henüz kayıtlı oda tipi bulunmuyor.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var rt in roomTypes)
+                        {
+                            var roomNos = rt.Room != null ? string.Join(", ", rt.Room.Select(r => r.RoomNumber)) : "-";
+                            <tr class="hover:bg-[#faf9f6]">
+                                <td class="px-5 py-3 font-bold text-[#1a2e2a]">@rt.Name</td>
+                                <td class="px-5 py-3">@rt.Capacity Kişi</td>
+                                <td class="px-5 py-3 font-semibold">@rt.Price.ToString("N0") ₺</td>
+                                <td class="px-5 py-3 text-gray-600">@roomNos</td>
+                                <td class="px-5 py-3 text-center">
+                                    <div class="flex justify-center gap-2">
+                                        <a href="@Url.Action("EditRoom", "Admin", new { id = rt.RoomTypeId })"
+                                           class="px-3 py-1.5 bg-[#1a2e2a] hover:bg-[#12211e] text-white rounded text-xs font-semibold transition">
+                                            Düzenle
+                                        </a>
+                                        @using (Html.BeginForm("DeleteRoom", "Admin", new { id = rt.RoomTypeId }, FormMethod.Post, new { @class = "inline" }))
+                                        {
+                                            <button type="submit" onclick="return confirm('@rt.Name oda tipini silmek istediğinize emin misiniz?');"
+                                                    class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold transition">
+                                                Sil
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Rezervasyonlar Tablosu -->
+    <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+        <div class="px-6 py-4 bg-[#f3f0e9] border-b border-[#e6e1d6] flex items-center justify-between">
+            <h2 class="font-serif text-xl font-bold text-[#1a2e2a]">Rezervasyonlar</h2>
+            <span class="text-xs font-semibold text-gray-600">Toplam @reservations.Count Kayıt</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-[#faf9f6] border-b border-[#e6e1d6] text-[#1a2e2a]">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">No</th>
+                        <th class="px-5 py-3 font-semibold">Müşteri</th>
+                        <th class="px-5 py-3 font-semibold">Tarihler</th>
+                        <th class="px-5 py-3 font-semibold">Tutar</th>
+                        <th class="px-5 py-3 font-semibold text-center">Durum</th>
+                        <th class="px-5 py-3 font-semibold text-center">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#e6e1d6]">
+                    @if (!reservations.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="px-5 py-8 text-center text-gray-500">Henüz rezervasyon bulunmuyor.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var res in reservations)
+                        {
+                            var badgeClass = res.Status == "Aktif" ? "bg-emerald-100 text-emerald-800" :
+                                             res.Status == "Bekliyor" ? "bg-amber-100 text-amber-800" :
+                                             (res.Status == "İptal Edildi" || res.Status == "Reddedildi") ? "bg-red-100 text-red-800" : "bg-gray-200 text-gray-700";
+                            <tr class="hover:bg-[#faf9f6]">
+                                <td class="px-5 py-3 font-bold text-[#1a2e2a]">#@res.ReservationId</td>
+                                <td class="px-5 py-3">Misafir (#@res.ReservationId)</td>
+                                <td class="px-5 py-3 text-xs">@res.CheckInDate.ToString("dd.MM.yyyy") - @res.CheckOutDate.ToString("dd.MM.yyyy")</td>
+                                <td class="px-5 py-3 font-semibold">@res.TotalPrice.ToString("N0") ₺</td>
+                                <td class="px-5 py-3 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold @badgeClass">@res.Status</span>
+                                </td>
+                                <td class="px-5 py-3 text-center">
+                                    @if (res.Status == "Bekliyor")
+                                    {
+                                        <div class="flex justify-center gap-2">
+                                            @using (Html.BeginForm("ApproveReservation", "Admin", new { id = res.ReservationId }, FormMethod.Post, new { @class = "inline" }))
+                                            {
+                                                <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold transition">
+                                                    Onayla
+                                                </button>
+                                            }
+                                            @using (Html.BeginForm("RejectReservation", "Admin", new { id = res.ReservationId }, FormMethod.Post, new { @class = "inline" }))
+                                            {
+                                                <button type="submit" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold transition">
+                                                    Reddet
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                    else if (res.Status == "Aktif")
+                                    {
+                                        using (Html.BeginForm("CheckOut", "Admin", new { id = res.ReservationId }, FormMethod.Post, new { @class = "inline" }))
+                                        {
+                                            <button type="submit" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded text-xs font-semibold transition">
+                                                Çıkış Yap
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-gray-400">Tamamlandı</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

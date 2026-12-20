@@ -1,0 +1,71 @@
+﻿@model NymoraOtel.Models.RoomType
+@{
+    ViewBag.Title = "Rezervasyon Yap - Nymora Luxury Hotel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int avail = ViewBag.AvailableCount != null ? (int)ViewBag.AvailableCount : 0;
+    string defaultIn = DateTime.Today.ToString("yyyy-MM-dd");
+    string defaultOut = DateTime.Today.AddDays(2).ToString("yyyy-MM-dd");
+}
+
+<div class="max-w-2xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-lg overflow-hidden">
+        <div class="bg-[#1a2e2a] text-white px-6 py-5 border-b-2 border-[#c5a059] flex items-center justify-between">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-[#c5a059]">Online Rezervasyon</span>
+                <h1 class="font-serif text-2xl font-bold mt-0.5">@Model.Name</h1>
+            </div>
+            <a href="@Url.Action("Index", "Home")#odalar" class="text-xs text-[#c5a059] hover:underline font-semibold">
+                ← Odalara Dön
+            </a>
+        </div>
+
+        <div class="p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#f3f0e9] border border-[#e6e1d6] rounded-lg p-4 text-sm">
+                <div>
+                    <strong class="text-[#1a2e2a]">Kapasite:</strong> @Model.Capacity Kişi
+                    <span class="mx-2 text-gray-400">|</span>
+                    <strong class="text-[#1a2e2a]">Müsait Oda:</strong> <span class="text-emerald-700 font-bold">@avail Adet</span>
+                </div>
+                <div class="text-lg font-extrabold text-[#1a2e2a]">
+                    @Model.Price.ToString("N0") ₺ <span class="text-xs font-normal text-gray-600">/ gece</span>
+                </div>
+            </div>
+
+            @if (TempData["ReserveError"] != null)
+            {
+                <div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-md">
+                    @TempData["ReserveError"]
+                </div>
+            }
+
+            @using (Html.BeginForm("Reserve", "Home", FormMethod.Post, new { @class = "space-y-4" }))
+            {
+                <input type="hidden" name="roomTypeId" value="@Model.RoomTypeId" />
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Giriş Tarihi</label>
+                        <input type="date" name="checkInDate" value="@defaultIn" required
+                               class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Çıkış Tarihi</label>
+                        <input type="date" name="checkOutDate" value="@defaultOut" required
+                               class="w-full px-3.5 py-2.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-[#e6e1d6] flex justify-end gap-3">
+                    <a href="@Url.Action("Index", "Home")#odalar"
+                       class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-sm font-semibold">
+                        Vazgeç
+                    </a>
+                    <button type="submit"
+                            class="px-6 py-2.5 bg-[#c5a059] hover:bg-[#b08b43] text-[#1a2e2a] font-bold rounded-md text-sm shadow-sm transition">
+                        Rezervasyonu Onayla
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

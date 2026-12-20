@@ -1,0 +1,211 @@
+﻿@model IEnumerable<NymoraOtel.Models.RoomType>
+@using NymoraOtel.Models
+@{
+    ViewBag.Title = "Nymora — Lüks Butik Otel & Online Rezervasyon";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var reviews = ViewBag.Reviews as List<Review> ?? new List<Review>();
+}
+
+<!-- Hero Alanı -->
+<section class="bg-[#1a2e2a] text-white py-20 px-4 border-b border-[#c5a059]/30">
+    <div class="max-w-5xl mx-auto text-center space-y-5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white/10 border border-[#c5a059]/50 text-[#c5a059] text-xs font-semibold tracking-widest uppercase">
+            Lüks &amp; Huzurun Adresi
+        </span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold leading-tight">
+            Huzurun ve Zarafetin <span class="text-[#c5a059]">Nymora</span> Hali
+        </h1>
+        <p class="max-w-2xl mx-auto text-sm sm:text-base text-gray-200">
+            Canlı oda müsaitliğini inceleyin, size en uygun süiti seçin ve saniyeler içinde rezervasyonunuzu oluşturun.
+        </p>
+        <div class="pt-2">
+            <a href="#odalar" class="inline-block px-6 py-3 bg-[#c5a059] hover:bg-[#b08b43] text-[#1a2e2a] font-bold rounded-md text-sm shadow-md transition">
+                Odaları İncele
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Odalar Bölümü -->
+<section id="odalar" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#c5a059]">Konaklama</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1a2e2a] mt-1">Odalar &amp; Süitler</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="col-span-full bg-white border border-[#e6e1d6] rounded-xl p-10 text-center text-gray-500">
+                Henüz eklenmiş oda tipi bulunmuyor. Admin panelinden oda ekleyebilirsiniz.
+            </div>
+        }
+        else
+        {
+            foreach (var rt in Model)
+            {
+                int total = rt.Room != null ? rt.Room.Count : 0;
+                int avail = rt.Room != null ? rt.Room.Count(r => r.IsAvailable) : 0;
+                string img = string.IsNullOrEmpty(rt.ImageUrl)
+                    ? "https://placehold.co/800x500/1a2e2a/c5a059?text=" + Server.UrlEncode(rt.Name)
+                    : rt.ImageUrl;
+
+                <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-52 overflow-hidden">
+                            <img src="@img" alt="@rt.Name" class="w-full h-full object-cover" />
+                            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold text-white @(avail > 0 ? "bg-emerald-600" : "bg-red-600")">
+                                @(avail > 0 ? $"{avail} / {total} Müsait" : "Dolu")
+                            </span>
+                        </div>
+                        <div class="p-5 space-y-2">
+                            <h3 class="font-serif text-xl font-bold text-[#1a2e2a]">@rt.Name</h3>
+                            <p class="text-xs text-gray-600">@rt.Description</p>
+                            <div class="pt-3 border-t border-[#e6e1d6] flex items-center justify-between">
+                                <span class="text-xs text-gray-500">Kapasite: @rt.Capacity Kişi</span>
+                                <span class="text-lg font-extrabold text-[#1a2e2a]">@rt.Price.ToString("N0") ₺ <span class="text-xs font-normal text-gray-500">/ gece</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        @if (avail > 0)
+                        {
+                            <a href="@Url.Action("Reserve", "Home", new { roomTypeId = rt.RoomTypeId })"
+                               class="block text-center w-full py-2.5 bg-[#1a2e2a] hover:bg-[#12211e] text-white font-bold rounded-md text-sm transition">
+                                Rezervasyon Yap
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="block text-center w-full py-2.5 bg-gray-200 text-gray-500 font-bold rounded-md text-sm cursor-not-allowed">
+                                Dolu
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+<!-- Deneyimler Bölümü -->
+<section id="deneyimler" class="bg-[#f3f0e9] border-t border-[#e6e1d6] py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <span class="text-xs font-bold uppercase tracking-widest text-[#c5a059]">Ayrıcalıklar</span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-[#1a2e2a] mt-1">Nymora Deneyimleri</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80"
+                     alt="Spa & Türk Hamamı" class="w-full h-44 object-cover" />
+                <div class="p-4">
+                    <h3 class="font-serif font-bold text-lg text-[#1a2e2a]">Spa &amp; Türk Hamamı</h3>
+                    <p class="text-xs text-gray-600 mt-1">Geleneksel mermer hamam, sauna ve uzman terapistlerle arınma ritüelleri.</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80"
+                     alt="Gurme Restoran" class="w-full h-44 object-cover" />
+                <div class="p-4">
+                    <h3 class="font-serif font-bold text-lg text-[#1a2e2a]">Gurme Restoran</h3>
+                    <p class="text-xs text-gray-600 mt-1">Yerel ve dünya mutfağından seçkin lezzetler, zengin serpme kahvaltı.</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80"
+                     alt="Sonsuzluk Havuzu" class="w-full h-44 object-cover" />
+                <div class="p-4">
+                    <h3 class="font-serif font-bold text-lg text-[#1a2e2a]">Sonsuzluk Havuzu</h3>
+                    <p class="text-xs text-gray-600 mt-1">Gün batımına karşı ısıtmalı açık havuz ve özel dinlenme kabinleri.</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
+                     alt="Özel Transfer & Turlar" class="w-full h-44 object-cover" />
+                <div class="p-4">
+                    <h3 class="font-serif font-bold text-lg text-[#1a2e2a]">Özel Transfer &amp; Turlar</h3>
+                    <p class="text-xs text-gray-600 mt-1">VIP havalimanı transferi ve bölgeyi keşfetmek için özel rehberli turlar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Misafir Yorumları Bölümü -->
+<section id="yorumlar" class="bg-[#faf9f6] border-t border-[#e6e1d6] py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-[#c5a059]">Misafir Deneyimleri</span>
+                    <h2 class="font-serif text-3xl font-bold text-[#1a2e2a] mt-1">Misafir Yorumları</h2>
+                </div>
+                <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm p-6 text-center space-y-1">
+                    @{
+                        double avg = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
+                    }
+                    <div class="text-4xl font-extrabold text-[#1a2e2a]">@avg.ToString("0.0")</div>
+                    <div class="text-[#c5a059] text-xl">
+                        @(new string('★', (int)Math.Round(avg)))@(new string('☆', 5 - (int)Math.Round(avg)))
+                    </div>
+                    <p class="text-xs text-gray-500">Toplam <strong>@reviews.Count</strong> doğrulanmış yorum</p>
+                </div>
+
+                @using (Html.BeginForm("AddReview", "Home", FormMethod.Post, new { @class = "bg-white rounded-xl border border-[#e6e1d6] shadow-sm p-5 space-y-3" }))
+                {
+                    <h3 class="font-serif font-bold text-lg text-[#1a2e2a]">Yorum Bırakın</h3>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Adınız Soyadınız</label>
+                        <input type="text" name="fullName" required placeholder="Örn: Zeynep Arslan"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Puan</label>
+                        <select name="rating" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#c5a059]">
+                            <option value="5">5 - Mükemmel</option>
+                            <option value="4">4 - Çok İyi</option>
+                            <option value="3">3 - İyi</option>
+                            <option value="2">2 - Orta</option>
+                            <option value="1">1 - Geliştirilmeli</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1a2e2a] uppercase mb-1">Yorumunuz</label>
+                        <textarea name="comment" rows="3" required placeholder="Konaklamanız hakkındaki düşünceleriniz..."
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#c5a059]"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-[#1a2e2a] hover:bg-[#12211e] text-white font-bold rounded-md text-sm transition">
+                        Yorumu Yayınla
+                    </button>
+                }
+            </div>
+
+            <div class="lg:col-span-2">
+                @if (!reviews.Any())
+                {
+                    <div class="bg-white rounded-xl border border-[#e6e1d6] p-10 text-center text-gray-500 text-sm">
+                        Henüz yorum yapılmamış. İlk yorumu siz bırakın!
+                    </div>
+                }
+                else
+                {
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        @foreach (var rev in reviews.AsEnumerable().Reverse())
+                        {
+                            <div class="bg-white rounded-xl border border-[#e6e1d6] shadow-sm p-5 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <strong class="text-[#1a2e2a] text-sm">@rev.FullName</strong>
+                                    <span class="text-[#c5a059] text-sm">
+                                        @(new string('★', rev.Rating))@(new string('☆', 5 - rev.Rating))
+                                    </span>
+                                </div>
+                                <p class="text-xs text-gray-600 leading-relaxed">"@rev.Comment"</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
